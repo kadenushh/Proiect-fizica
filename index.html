@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Motor Diesel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            color: #111111;
+            margin: 0;
+            padding: 0;
+            line-height: 1.45;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 100%;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffffff;
+            border: none;
+            padding: 15px;
+        }
+
+        header {
+            border-bottom: 2px solid #111111;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin: 0;
+            color: #333333;
+            font-size: 13px;
+        }
+
+        .main-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .panel {
+            border: 1px solid #444444;
+            background-color: #fafafa;
+            padding: 10px;
+        }
+
+        .panel-title {
+            font-weight: bold;
+            background-color: #e0e0e0;
+            border-bottom: 1px solid #444444;
+            margin: -10px -10px 10px -10px;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+
+        .sim-col {
+            flex: 1 1 320px;
+        }
+
+        .graph-col {
+            flex: 1 1 420px;
+        }
+
+        .ctrl-col {
+            flex: 1 1 300px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #222222;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            padding: 5px 8px;
+            background-color: #d4d0c8;
+            color: #111111;
+            border-top: 2px solid #ffffff;
+            border-left: 2px solid #ffffff;
+            border-right: 2px solid #404040;
+            border-bottom: 2px solid #404040;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #dcd8d0;
+        }
+
+        button:active, button.active-btn {
+            border-top: 2px solid #404040;
+            border-left: 2px solid #404040;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+            background-color: #c8c4bc;
+            font-weight: bold;
+        }
+
+        .control-row {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #cccccc;
+        }
+
+        .control-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .control-row label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .control-row input[type="range"] {
+            width: 100%;
+            margin: 0;
+        }
+
+        .control-hint {
+            font-size: 11px;
+            color: #444444;
+            margin-top: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            background-color: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #444444;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #e6e6e6;
+            font-weight: bold;
+        }
+
+        .mono {
+            font-family: "Courier New", Courier, monospace;
+            font-weight: bold;
+        }
+
+        .stroke-banner {
+            border: 1px solid #222222;
+            padding: 8px;
+            margin-top: 8px;
+            background-color: #ffffff;
+        }
+
+        .stroke-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .c-blue { color: #0044aa; }
+        .c-red { color: #b30000; }
+        .c-green { color: #006622; }
+        .c-gray { color: #444444; }
+
+        .theory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .theory-box {
+            flex: 1 1 340px;
+            border: 1px solid #444444;
+            padding: 10px;
+            background-color: #ffffff;
+        }
+
+        .formula {
+            background-color: #f0f0f0;
+            border-left: 3px solid #333333;
+            padding: 5px 8px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            margin: 6px 0;
+        }
+
+        .legend-list {
+            list-style-type: square;
+            padding-left: 18px;
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Motorul Diesel</h1>
+        <p>Elevi: Isbășoiu Luca și Roșu Mihai</p>
+    </header>
+
+    <div class="main-grid">
+        <div class="panel sim-col">
+            <div class="panel-title">1. Secțiune Cilindru</div>
+            <canvas id="engineCanvas" height="360"></canvas>
+            <div class="stroke-banner" id="strokeInfoBox">
+                <div class="stroke-title" id="strokeTitle">Timpul 1: Admisia (0 → 1)</div>
+                <div id="strokeDesc">Supapa de admisie este deschisă. Pistonul coboară de la PMS la PMI și aspiră aer curat la presiune atmosferică constantă (p₀ ≈ 1 bar).</div>
+            </div>
+        </div>
+
+        <div class="panel graph-col">
+            <div class="panel-title">2. Diagrama p - V</div>
+            <canvas id="pvCanvas" height="360"></canvas>
+            <div class="stroke-banner">
+                <strong>Legendă transformări pe diagramă:</strong>
+                <ul class="legend-list">
+                    <li><span class="c-blue"><strong>0 → 1</strong></span>: Admisie izobară (aer curat, supapă admisie deschisă)</li>
+                    <li><span class="c-gray"><strong>1 → 2</strong></span>: Compresie adiabatică (Q = 0, T crește)</li>
+                    <li><span class="c-red"><strong>2 → 3</strong></span>: Injecție și ardere izobară (Q<sub>primit</sub> &gt; 0, p = const.)</li>
+                    <li><span class="c-green"><strong>3 → 4</strong></span>: Detentă adiabatică (timp motor, L &gt; 0, Q = 0)</li>
+                    <li><span class="c-gray"><strong>4 → 1 → 0</strong></span>: Destindere izocoră (Q<sub>cedat</sub> &lt; 0) și evacuare izobară</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="panel ctrl-col">
+            <div class="panel-title">3. Panou de Control &amp; Setări</div>
+            
+            <div class="btn-group">
+                <button id="btnPlayPause" class="active-btn">Pauză</button>
+                <button id="btnStep">Pas următor</button>
+                <button id="btnReset">Resetare</button>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+                <div style="font-size: 12px; font-weight: bold; margin-bottom: 4px;">Oprire directă pe etapele ciclului:</div>
+                <div class="btn-group">
+                    <button class="stage-btn" data-angle="90">Timp I: Admisie</button>
+                    <button class="stage-btn" data-angle="270">Timp II: Adiabată 1→2</button>
+                    <button class="stage-btn" data-angle="372">Timp IIIa: Izobară 2→3</button>
+                    <button class="stage-btn" data-angle="450">Timp IIIb: Adiabată 3→4</button>
+                    <button class="stage-btn" data-angle="545">Timp IV: Izocoră 4→1</button>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label for="speedSlider">
+                    <span>Viteză simulare (Turație):</span>
+                    <span class="mono" id="speedVal">1.0x</span>
+                </label>
+                <input type="range" id="speedSlider" min="0.2" max="10.0" step="0.1" value="1.0">
+            </div>
+
+            <div class="control-row">
+                <label for="epsSlider">
+                    <span>Raport de comprimare (ε = V<sub>max</sub>/V<sub>min</sub>):</span>
+                    <span class="mono" id="epsVal">18</span>
+                </label>
+                <input type="range" id="epsSlider" min="14" max="22" step="1" value="18">
+                <div class="control-hint">La motoarele Diesel, ε este mare (14:1 – 22:1) pentru a atinge temperatura de autoaprindere a motorinei fără bujie.</div>
+            </div>
+
+            <div class="control-row">
+                <label for="rhoSlider">
+                    <span>Raport injecție / destindere (ρ = V<sub>3</sub>/V<sub>2</sub>):</span>
+                    <span class="mono" id="rhoVal">2.0</span>
+                </label>
+                <input type="range" id="rhoSlider" min="1.4" max="3.0" step="0.1" value="2.0">
+                <div class="control-hint">Controlează durata arderii izobare (cantitatea de motorină injectată).</div>
+            </div>
+
+            <div class="control-row">
+                <label for="gammaSlider">
+                    <span>Exponent adiabatic (γ = C<sub>p</sub>/C<sub>V</sub>):</span>
+                    <span class="mono" id="gammaVal">1.40</span>
+                </label>
+                <input type="range" id="gammaSlider" min="1.30" max="1.40" step="0.02" value="1.40">
+                <div class="control-hint">γ = 1.40 pentru gaz ideal biatomic (aer la temperatura camerei).</div>
+            </div>
+
+            <div style="margin-top: 12px;">
+                <strong>Mărimi de stare instantanee (Gaz în cilindru):</strong>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mărime fizică</th>
+                            <th>Simbol</th>
+                            <th>Valoare curentă</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Presiune</td>
+                            <td>p</td>
+                            <td class="mono" id="valP">1.00 atm (100 kPa)</td>
+                        </tr>
+                        <tr>
+                            <td>Volum</td>
+                            <td>V</td>
+                            <td class="mono" id="valV">500 cm³</td>
+                        </tr>
+                        <tr>
+                            <td>Temperatură</td>
+                            <td>T</td>
+                            <td class="mono" id="valT">300 K (27 °C)</td>
+                        </tr>
+                        <tr>
+                            <td>Unghi arbore cotit</td>
+                            <td>φ</td>
+                            <td class="mono" id="valAngle">0° / 720°</td>
+                        </tr>
+                        <tr>
+                            <td>Principiul I (ΔU = Q - L)</td>
+                            <td>Q, L, ΔU</td>
+                            <td class="mono" id="valEnergy">Q = 0, L &lt; 0, ΔU = 0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">4. Bilanț Termodinamic</div>
+        
+        <div class="theory-grid">
+            <div class="theory-box">
+                <strong>A. Parametrii de stare în punctele caracteristice (ν = const. în 1→2→3→4):</strong>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stare</th>
+                            <th>Presiune p</th>
+                            <th>Volum V</th>
+                            <th>Temperatură T</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong> (Început compresie)</td>
+                            <td class="mono" id="st1P">1.00 atm</td>
+                            <td class="mono" id="st1V">500 cm³</td>
+                            <td class="mono" id="st1T">300 K (27 °C)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong> (Sfârșit adiabată 1→2)</td>
+                            <td class="mono" id="st2P">-</td>
+                            <td class="mono" id="st2V">-</td>
+                            <td class="mono" id="st2T">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong> (Sfârșit izobară 2→3)</td>
+                            <td class="mono" id="st3P">-</td>
+                            <td class="mono" id="st3V">-</td>
+                            <td class="mono" id="st3T">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong> (Sfârșit adiabată 3→4)</td>
+                            <td class="mono" id="st4P">-</td>
+                            <td class="mono" id="st4V">-</td>
+                            <td class="mono" id="st4T">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <strong>B. Aplicarea Principiului I al Termodinamicii (ΔU = Q - L) pe transformări:</strong>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transformare</th>
+                            <th>Q (J)</th>
+                            <th>L (J)</th>
+                            <th>ΔU = Q - L (J)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1 → 2</strong> (Adiabatică)</td>
+                            <td class="mono">0</td>
+                            <td class="mono" id="tr12L">-</td>
+                            <td class="mono" id="tr12U">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2 → 3</strong> (Izobară)</td>
+                            <td class="mono c-red" id="tr23Q">-</td>
+                            <td class="mono" id="tr23L">-</td>
+                            <td class="mono" id="tr23U">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3 → 4</strong> (Adiabatică)</td>
+                            <td class="mono">0</td>
+                            <td class="mono" id="tr34L">-</td>
+                            <td class="mono" id="tr34U">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4 → 1</strong> (Izocoră)</td>
+                            <td class="mono c-blue" id="tr41Q">-</td>
+                            <td class="mono">0</td>
+                            <td class="mono" id="tr41U">-</td>
+                        </tr>
+                        <tr style="background-color: #f0f0f0; font-weight: bold;">
+                            <td>TOTAL CICLU</td>
+                            <td class="mono" id="totQ">-</td>
+                            <td class="mono" id="totL">-</td>
+                            <td class="mono">0 J</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <strong>C. Randamentul termic al motorului (definiția generală):</strong>
+                <div class="formula">
+                    η = L<sub>total</sub> / Q<sub>primit</sub> = (Q<sub>23</sub> - |Q<sub>41</sub>|) / Q<sub>23</sub> = 1 - [ 1 / ε<sup>γ-1</sup> ] · [ (ρ<sup>γ</sup> - 1) / (γ · (ρ - 1)) ]
+                </div>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td>Căldura primită de la arderea motorinei (Q<sub>primit</sub> = Q<sub>23</sub>):</td>
+                            <td class="mono" id="valQp">- J</td>
+                        </tr>
+                        <tr>
+                            <td>Căldura cedată mediului exterior (|Q<sub>cedat</sub>| = |Q<sub>41</sub>|):</td>
+                            <td class="mono" id="valQc">- J</td>
+                        </tr>
+                        <tr>
+                            <td>Lucrul mecanic util produs într-un ciclu (L<sub>total</sub> = ΣL):</td>
+                            <td class="mono" id="valL">- J</td>
+                        </tr>
+                        <tr style="background-color: #eef5ee;">
+                            <td><strong>Randamentul ciclului Diesel (η · 100%):</strong></td>
+                            <td class="mono c-green" id="valEtaDiesel">- %</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="theory-box">
+                <strong>D. Conspect de Termodinamică:</strong>
+                
+                <p style="margin: 4px 0;"><strong>1. Transformarea Adiabatică (1 → 2 și 3 → 4):</strong></p>
+                <div class="formula">Q = 0 &nbsp;⇒&nbsp; ΔU = -L<br>p · V<sup>γ</sup> = const. &nbsp;|&nbsp; T · V<sup>γ-1</sup> = const. (Ecuațiile Poisson)</div>
+                <p style="margin: 2px 0 8px 0; font-size: 12px;">Este o transformare rapidă în care gazul nu schimbă căldură cu exteriorul (<strong>Q = 0</strong>). Exponentul adiabatic este <strong>γ = C<sub>p</sub> / C<sub>V</sub></strong> (pentru aer, gaz biatomic, C<sub>V</sub> = 5/2 R, C<sub>p</sub> = 7/2 R ⇒ γ = 1,4).<br>
+                <em>De ce nu are nevoie motorul Diesel de bujie?</em> Prin comprimarea adiabatică rapidă (1→2) cu un raport mare (ε = 14...22), lucrul mecanic efectuat asupra aerului (L<sub>12</sub> &lt; 0) se transformă integral în creșterea energiei interne (ΔU<sub>12</sub> = -L<sub>12</sub> &gt; 0). Temperatura aerului depășește 550–700 °C, astfel încât motorina pulverizată la finalul compresiei se <strong>autoaprinde</strong> instantaneu.</p>
+
+                <p style="margin: 4px 0;"><strong>2. Transformarea Izobară (2 → 3 — Arderea combustibilului):</strong></p>
+                <div class="formula">p = const. &nbsp;⇒&nbsp; V / T = const. (Legea Gay-Lussac)<br>L<sub>23</sub> = p<sub>2</sub> · (V<sub>3</sub> - V<sub>2</sub>) &nbsp;|&nbsp; Q<sub>23</sub> = ν · C<sub>p</sub> · (T<sub>3</sub> - T<sub>2</sub>)</div>
+                <p style="margin: 2px 0 8px 0; font-size: 12px;">În timpul injecției, pistonul începe să coboare, menținând presiunea constantă (p<sub>2</sub> = p<sub>3</sub>). Gazul primește căldura Q<sub>23</sub> &gt; 0, efectuează lucru mecanic L<sub>23</sub> &gt; 0 și își mărește energia internă cu ΔU<sub>23</sub> = ν · C<sub>V</sub> · (T<sub>3</sub> - T<sub>2</sub>). Conform relației Robert-Mayer, <strong>C<sub>p</sub> - C<sub>V</sub> = R</strong>.</p>
+
+                <p style="margin: 4px 0;"><strong>3. Transformarea Izocoră (4 → 1 — Scăderea presiunii la deschiderea supapei):</strong></p>
+                <div class="formula">V = const. &nbsp;⇒&nbsp; p / T = const. (Legea Charles)<br>L<sub>41</sub> = 0 &nbsp;⇒&nbsp; Q<sub>41</sub> = ΔU<sub>41</sub> = ν · C<sub>V</sub> · (T<sub>1</sub> - T<sub>4</sub>) &lt; 0</div>
+                <p style="margin: 2px 0 8px 0; font-size: 12px;">La punctul mort inferior (PMI), pistonul stă pe loc o fracțiune de secundă (V = const.), deci nu se efectuează lucru mecanic (<strong>L<sub>41</sub> = 0</strong>). Gazele cedează căldura |Q<sub>41</sub>| mediului exterior, iar presiunea scade brusc până la presiunea atmosferică p<sub>1</sub>.</p>
+
+                <p style="margin: 4px 0;"><strong>4. Bilanțul pe un ciclu închis (1 → 2 → 3 → 4 → 1):</strong></p>
+                <div class="formula">ΔU<sub>ciclu</sub> = 0 &nbsp;⇒&nbsp; Q<sub>total</sub> = L<sub>total</sub> &nbsp;(L<sub>total</sub> = Aria buclei în coordonate p-V)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const engineCanvas = document.getElementById('engineCanvas');
+    const engineCtx = engineCanvas.getContext('2d');
+    const pvCanvas = document.getElementById('pvCanvas');
+    const pvCtx = pvCanvas.getContext('2d');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnStep = document.getElementById('btnStep');
+    const btnReset = document.getElementById('btnReset');
+    const stageButtons = document.querySelectorAll('.stage-btn');
+
+    const speedSlider = document.getElementById('speedSlider');
+    const epsSlider = document.getElementById('epsSlider');
+    const rhoSlider = document.getElementById('rhoSlider');
+    const gammaSlider = document.getElementById('gammaSlider');
+
+    const R_GAS = 8.314;          
+    const P1_PA = 100000;         
+    const T1_K = 300;             
+    const V1_M3 = 0.0005;         
+
+    let isRunning = true;
+    let crankAngle = 0;           
+    let simSpeed = 1.0;
+
+    let epsilon = 18;             
+    let rho = 2.0;                
+    let gamma = 1.40;             
+
+    let cycleStates = {};
+
+    function calculateCycleStates() {
+        const nu = (P1_PA * V1_M3) / (R_GAS * T1_K);
+        const Cv = R_GAS / (gamma - 1);
+        const Cp = gamma * Cv;
+
+        const p1 = P1_PA;
+        const V1 = V1_M3;
+        const T1 = T1_K;
+
+        const V2 = V1 / epsilon;
+        const p2 = p1 * Math.pow(epsilon, gamma);
+        const T2 = T1 * Math.pow(epsilon, gamma - 1);
+
+        const p3 = p2;
+        const effectiveRho = Math.min(rho, epsilon * 0.9);
+        const V3 = effectiveRho * V2;
+        const T3 = T2 * effectiveRho;
+
+        const V4 = V1;
+        const p4 = p3 * Math.pow(V3 / V4, gamma);
+        const T4 = T3 * Math.pow(V3 / V4, gamma - 1);
+
+        const Q12 = 0;
+        const U12 = nu * Cv * (T2 - T1);
+        const L12 = -U12; 
+
+        const Q23 = nu * Cp * (T3 - T2);
+        const L23 = p2 * (V3 - V2);
+        const U23 = nu * Cv * (T3 - T2); 
+
+        const Q34 = 0;
+        const U34 = nu * Cv * (T4 - T3);
+        const L34 = -U34; 
+
+        const L41 = 0;
+        const U41 = nu * Cv * (T1 - T4);
+        const Q41 = U41; 
+		
+        const Qp = Q23;
+        const Qc = Math.abs(Q41);
+        const Q_total = Q12 + Q23 + Q34 + Q41;
+        const L_util = L12 + L23 + L34 + L41; 
+
+        const etaDiesel = (L_util / Qp) * 100;
+
+        cycleStates = {
+            nu, Cv, Cp, effectiveRho,
+            p1, V1, T1,
+            p2, V2, T2,
+            p3, V3, T3,
+            p4, V4, T4,
+            Q12, L12, U12,
+            Q23, L23, U23,
+            Q34, L34, U34,
+            Q41, L41, U41,
+            Qp, Qc, Q_total, L_util,
+            etaDiesel
+        };
+
+        updateTheoryTable();
+    }
+
+    function updateTheoryTable() {
+        const s = cycleStates;
+        document.getElementById('st1P').textContent = `${(s.p1 / 1e5).toFixed(2)} atm`;
+        document.getElementById('st1V').textContent = `${(s.V1 * 1e6).toFixed(1)} cm³`;
+        document.getElementById('st1T').textContent = `${Math.round(s.T1)} K (${Math.round(s.T1 - 273.15)} °C)`;
+
+        document.getElementById('st2P').textContent = `${(s.p2 / 1e5).toFixed(2)} atm`;
+        document.getElementById('st2V').textContent = `${(s.V2 * 1e6).toFixed(1)} cm³`;
+        document.getElementById('st2T').textContent = `${Math.round(s.T2)} K (${Math.round(s.T2 - 273.15)} °C)`;
+
+        document.getElementById('st3P').textContent = `${(s.p3 / 1e5).toFixed(2)} atm`;
+        document.getElementById('st3V').textContent = `${(s.V3 * 1e6).toFixed(1)} cm³`;
+        document.getElementById('st3T').textContent = `${Math.round(s.T3)} K (${Math.round(s.T3 - 273.15)} °C)`;
+
+        document.getElementById('st4P').textContent = `${(s.p4 / 1e5).toFixed(2)} atm`;
+        document.getElementById('st4V').textContent = `${(s.V4 * 1e6).toFixed(1)} cm³`;
+        document.getElementById('st4T').textContent = `${Math.round(s.T4)} K (${Math.round(s.T4 - 273.15)} °C)`;
+
+        document.getElementById('tr12L').textContent = `${s.L12.toFixed(1)} J`;
+        document.getElementById('tr12U').textContent = `+${s.U12.toFixed(1)} J`;
+
+        document.getElementById('tr23Q').textContent = `+${s.Q23.toFixed(1)} J`;
+        document.getElementById('tr23L').textContent = `+${s.L23.toFixed(1)} J`;
+        document.getElementById('tr23U').textContent = `+${s.U23.toFixed(1)} J`;
+
+        document.getElementById('tr34L').textContent = `+${s.L34.toFixed(1)} J`;
+        document.getElementById('tr34U').textContent = `${s.U34.toFixed(1)} J`;
+
+        document.getElementById('tr41Q').textContent = `${s.Q41.toFixed(1)} J`;
+        document.getElementById('tr41U').textContent = `${s.U41.toFixed(1)} J`;
+
+        document.getElementById('totQ').textContent = `+${s.Q_total.toFixed(1)} J`;
+        document.getElementById('totL').textContent = `+${s.L_util.toFixed(1)} J`;
+
+        document.getElementById('valQp').textContent = `${s.Qp.toFixed(1)} J`;
+        document.getElementById('valQc').textContent = `${s.Qc.toFixed(1)} J`;
+        document.getElementById('valL').textContent = `${s.L_util.toFixed(1)} J`;
+        document.getElementById('valEtaDiesel').textContent = `${s.etaDiesel.toFixed(1)} %`;
+    }
+
+    function getInstantaneousState(angle) {
+        const s = cycleStates;
+        const rad = (angle * Math.PI) / 180;
+        
+        const pistonNorm = 0.5 * (1 - Math.cos(rad));
+        const V = s.V2 + pistonNorm * (s.V1 - s.V2);
+
+        let p = s.p1;
+        let T = s.T1;
+        let strokeNum = 1;
+        let strokeName = "";
+        let strokeDesc = "";
+        let energyText = "";
+        let intakeOpen = false;
+        let exhaustOpen = false;
+        let injecting = false;
+        let gasColor = "rgba(180, 215, 255, 0.55)"; 
+		
+        if (angle >= 0 && angle < 180) {
+            strokeNum = 1;
+            strokeName = "Timpul 1: Admisia (0 → 1) — Izobară";
+            strokeDesc = "Supapa de admisie este deschisă. Pistonul coboară de la PMS la PMI și aspiră aer curat la presiune constantă (p = p₁).";
+            energyText = "p = const., T = 300 K";
+            intakeOpen = true;
+            p = s.p1;
+            T = s.T1;
+            gasColor = "rgba(160, 205, 255, 0.6)";
+        } 
+        else if (angle >= 180 && angle < 360) {
+            strokeNum = 2;
+            strokeName = "Timpul 2: Compresia Adiabatică (1 → 2)";
+            strokeDesc = "Ambele supape sunt închise. Aerul este comprimat rapid (Q = 0). Temperatura depășește 550 °C (punctul de autoaprindere al motorinei).";
+            energyText = "Q = 0, L < 0 ⇒ ΔU > 0 (T crește)";
+            
+            p = s.p1 * Math.pow(s.V1 / V, gamma);
+            T = s.T1 * Math.pow(s.V1 / V, gamma - 1);
+
+            const ratio = (angle - 180) / 180;
+            const r = Math.round(160 + 95 * ratio);
+            const g = Math.round(205 - 65 * ratio);
+            const b = Math.round(255 - 215 * ratio);
+            gasColor = `rgba(${r}, ${g}, ${b}, 0.7)`;
+        } 
+        else if (angle >= 360 && angle < 540) {
+            strokeNum = 3;
+            if (V <= s.V3) {
+                strokeName = "Timpul 3a: Injecție și Ardere Izobară (2 → 3)";
+                strokeDesc = "Injectorul pulverizează motorina fin. Combustibilul se autoaprinde instantaneu; arderea are loc la presiune constantă (p₂ = p₃).";
+                energyText = "Q > 0, L > 0, ΔU > 0 (p = const.)";
+                injecting = true;
+                p = s.p2;
+                T = s.T2 * (V / s.V2);
+                gasColor = "rgba(220, 40, 20, 0.85)"; 
+            } else {
+                strokeName = "Timpul 3b: Detenta Adiabatică (3 → 4) — Timp Motor";
+                strokeDesc = "Injecția s-a oprit. Gazele fierbinți se destind adiabatic (Q = 0), împingând pistonul spre PMI și producând lucru mecanic util (L > 0).";
+                energyText = "Q = 0, L > 0 ⇒ ΔU < 0 (T scade)";
+                p = s.p3 * Math.pow(s.V3 / V, gamma);
+                T = s.T3 * Math.pow(s.V3 / V, gamma - 1);
+                
+                const expRatio = (V - s.V3) / (s.V4 - s.V3);
+                const r = Math.round(220 - 50 * expRatio);
+                const g = Math.round(40 + 90 * expRatio);
+                const b = Math.round(20 + 60 * expRatio);
+                gasColor = `rgba(${r}, ${g}, ${b}, 0.75)`;
+            }
+        } 
+        else {
+            strokeNum = 4;
+            exhaustOpen = true;
+            strokeName = "Timpul 4: Destindere Izocoră (4→1) & Evacuare (1→0)";
+            strokeDesc = "Supapa de evacuare se deschide la PMI: presiunea scade brusc la p₁ (Q_cedat < 0), apoi pistonul urcă spre PMS și evacuează gazele arse.";
+            energyText = "Q < 0 (căldură cedată mediului)";
+
+            if (angle < 555) {
+                const dropFrac = (angle - 540) / 15;
+                p = s.p4 - dropFrac * (s.p4 - s.p1);
+                T = s.T4 - dropFrac * (s.T4 - s.T1);
+            } else {
+                p = s.p1;
+                T = s.T1;
+            }
+            gasColor = "rgba(150, 150, 150, 0.65)"; 
+        }
+
+        return {
+            p, V, T, pistonNorm,
+            strokeNum, strokeName, strokeDesc, energyText,
+            intakeOpen, exhaustOpen, injecting, gasColor
+        };
+    }
+
+    function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        
+        [engineCanvas, pvCanvas].forEach(canvas => {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = 360 * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+    }
+
+    function drawEngine(state) {
+        const w = engineCanvas.getBoundingClientRect().width;
+        const h = 360;
+        const ctx = engineCtx;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.48;
+        const cylWidth = Math.min(110, w * 0.34);
+        const cylLeft = cx - cylWidth / 2;
+        const cylRight = cx + cylWidth / 2;
+        const cylTop = 55;
+        const strokeLen = 115; 
+        const clearanceHeight = Math.max(10, strokeLen / (epsilon - 1)); 
+        
+        const pmsY = cylTop + clearanceHeight;       
+        const pmiY = pmsY + strokeLen;               
+        const cylBottom = pmiY + 45;
+
+        const pistonTopY = pmsY + state.pistonNorm * strokeLen;
+        const pistonHeight = 32;
+        const wristPinY = pistonTopY + pistonHeight / 2;
+
+        ctx.fillStyle = state.gasColor;
+        ctx.fillRect(cylLeft, cylTop, cylWidth, pistonTopY - cylTop);
+
+        if (state.injecting) {
+            ctx.fillStyle = "#990000";
+            ctx.beginPath();
+            ctx.moveTo(cx, cylTop + 4);
+            ctx.lineTo(cx - 22, cylTop + 26);
+            ctx.lineTo(cx + 22, cylTop + 26);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#ffcc00";
+            for (let i = -2; i <= 2; i++) {
+                ctx.fillRect(cx + i * 7 - 1, cylTop + 14 + Math.abs(i) * 3, 2, 2);
+            }
+        }
+
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 3;
+        
+        ctx.beginPath();
+        ctx.moveTo(cylLeft, cylTop);
+        ctx.lineTo(cylLeft, cylBottom);
+        ctx.moveTo(cylRight, cylTop);
+        ctx.lineTo(cylRight, cylBottom);
+        ctx.stroke();
+
+        ctx.fillStyle = "#cccccc";
+        ctx.fillRect(cylLeft - 10, cylTop - 16, cylWidth + 20, 16);
+        ctx.strokeRect(cylLeft - 10, cylTop - 16, cylWidth + 20, 16);
+
+        const intakeX = cylLeft + cylWidth * 0.25;
+        const intakeDrop = state.intakeOpen ? 9 : 0;
+        ctx.strokeStyle = "#0044aa";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(intakeX, cylTop - 28 + intakeDrop);
+        ctx.lineTo(intakeX, cylTop + intakeDrop);
+        ctx.moveTo(intakeX - 10, cylTop + intakeDrop);
+        ctx.lineTo(intakeX + 10, cylTop + intakeDrop);
+        ctx.stroke();
+
+        if (state.intakeOpen) {
+            ctx.fillStyle = "#0044aa";
+            ctx.font = "bold 11px Arial";
+            ctx.fillText("AER ↓", intakeX - 18, cylTop - 32);
+        }
+
+        ctx.fillStyle = "#333333";
+        ctx.fillRect(cx - 4, cylTop - 32, 8, 36);
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx - 4, cylTop - 32, 8, 36);
+
+        const exhaustX = cylLeft + cylWidth * 0.75;
+        const exhaustDrop = state.exhaustOpen ? 9 : 0;
+        ctx.strokeStyle = "#b30000";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(exhaustX, cylTop - 28 + exhaustDrop);
+        ctx.lineTo(exhaustX, cylTop + exhaustDrop);
+        ctx.moveTo(exhaustX - 10, cylTop + exhaustDrop);
+        ctx.lineTo(exhaustX + 10, cylTop + exhaustDrop);
+        ctx.stroke();
+
+        if (state.exhaustOpen) {
+            ctx.fillStyle = "#b30000";
+            ctx.font = "bold 11px Arial";
+            ctx.fillText("GAZE ↑", exhaustX - 14, cylTop - 32);
+        }
+
+        const crankRadius = strokeLen / 2;
+        const crankCenterY = pmiY + pistonHeight / 2 + 85;
+        const rad = (crankAngle * Math.PI) / 180;
+        
+        const crankPinX = cx + crankRadius * Math.sin(rad);
+        const crankPinY = crankCenterY - crankRadius * Math.cos(rad);
+
+        ctx.strokeStyle = "#999999";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(cx, crankCenterY, crankRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#444444";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx, wristPinY);
+        ctx.lineTo(crankPinX, crankPinY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#222222";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cx, crankCenterY);
+        ctx.lineTo(crankPinX, crankPinY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#111111";
+        ctx.beginPath();
+        ctx.arc(cx, crankCenterY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#b30000";
+        ctx.beginPath();
+        ctx.arc(crankPinX, crankPinY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#888888";
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 2;
+        ctx.fillRect(cylLeft + 2, pistonTopY, cylWidth - 4, pistonHeight);
+        ctx.strokeRect(cylLeft + 2, pistonTopY, cylWidth - 4, pistonHeight);
+
+        ctx.beginPath();
+        ctx.moveTo(cylLeft + 2, pistonTopY + 6);
+        ctx.lineTo(cylRight - 2, pistonTopY + 6);
+        ctx.moveTo(cylLeft + 2, pistonTopY + 11);
+        ctx.lineTo(cylRight - 2, pistonTopY + 11);
+        ctx.stroke();
+
+        ctx.fillStyle = "#222222";
+        ctx.beginPath();
+        ctx.arc(cx, wristPinY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#555555";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        
+        ctx.beginPath();
+        ctx.moveTo(cylRight, pmsY);
+        ctx.lineTo(cylRight + 35, pmsY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cylRight, pmiY);
+        ctx.lineTo(cylRight + 35, pmiY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 11px Arial";
+        ctx.fillText("PMS (Vmin)", cylRight + 5, pmsY - 3);
+        ctx.fillText("PMI (Vmax)", cylRight + 5, pmiY - 3);
+
+        ctx.fillStyle = "#222222";
+        ctx.font = "11px Courier New";
+        ctx.fillText(`V = ${(state.V * 1000).toFixed(3)} L`, 8, 20);
+        ctx.fillText(`T = ${Math.round(state.T)} K`, 8, 35);
+    }
+
+    function drawPVDiagram(state) {
+        const w = pvCanvas.getBoundingClientRect().width;
+        const h = 360;
+        const ctx = pvCtx;
+        const s = cycleStates;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padLeft = 58;
+        const padRight = 25;
+        const padTop = 25;
+        const padBottom = 42;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const vMinAxis = 0;
+        const vMaxAxis = s.V1 * 1.12;
+        const pMinAxis = 0;
+        const pMaxAxis = s.p2 * 1.12;
+
+        const toX = (vol) => padLeft + ((vol - vMinAxis) / (vMaxAxis - vMinAxis)) * plotW;
+        const toY = (pres) => padTop + plotH - ((pres - pMinAxis) / (pMaxAxis - pMinAxis)) * plotH;
+
+        ctx.strokeStyle = "#e5e5e5";
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 5; i++) {
+            const gx = padLeft + (plotW * i) / 5;
+            ctx.beginPath();
+            ctx.moveTo(gx, padTop);
+            ctx.lineTo(gx, padTop + plotH);
+            ctx.stroke();
+
+            const gy = padTop + (plotH * i) / 5;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, gy);
+            ctx.lineTo(padLeft + plotW, gy);
+            ctx.stroke();
+        }
+
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, padTop + plotH);
+        ctx.lineTo(padLeft + plotW, padTop + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText("p (bar)", 10, padTop + 10);
+        ctx.fillText("V (Litri)", padLeft + plotW - 45, h - 10);
+
+        ctx.font = "11px Courier New";
+        for (let i = 0; i <= 5; i++) {
+            const pVal = (pMaxAxis * i) / 5;
+            const yPos = toY(pVal);
+            ctx.fillText((pVal / 1e5).toFixed(0), 18, yPos + 4);
+        }
+
+        for (let i = 1; i <= 5; i++) {
+            const vVal = (vMaxAxis * i) / 5;
+            const xPos = toX(vVal);
+            ctx.fillText((vVal * 1000).toFixed(2), xPos - 14, padTop + plotH + 16);
+        }
+
+        ctx.strokeStyle = "#999999";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        [s.V2, s.V3, s.V1].forEach(v => {
+            ctx.beginPath();
+            ctx.moveTo(toX(v), padTop);
+            ctx.lineTo(toX(v), padTop + plotH);
+            ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(0, 102, 34, 0.08)";
+        ctx.beginPath();
+        ctx.moveTo(toX(s.V1), toY(s.p1));
+        const steps = 60;
+        for (let i = 0; i <= steps; i++) {
+            const v = s.V1 - (i / steps) * (s.V1 - s.V2);
+            const p = s.p1 * Math.pow(s.V1 / v, gamma);
+            ctx.lineTo(toX(v), toY(p));
+        }
+        ctx.lineTo(toX(s.V3), toY(s.p3));
+        for (let i = 0; i <= steps; i++) {
+            const v = s.V3 + (i / steps) * (s.V4 - s.V3);
+            const p = s.p3 * Math.pow(s.V3 / v, gamma);
+            ctx.lineTo(toX(v), toY(p));
+        }
+        ctx.lineTo(toX(s.V1), toY(s.p1));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#006622";
+        ctx.font = "bold 11px Arial";
+        ctx.fillText("Aria = L_util", toX((s.V2 + s.V1) * 0.42), toY(s.p2 * 0.35));
+
+        ctx.lineWidth = 2;
+
+        ctx.strokeStyle = "#0044aa";
+        ctx.beginPath();
+        ctx.moveTo(toX(s.V2), toY(s.p1));
+        ctx.lineTo(toX(s.V1), toY(s.p1));
+        ctx.stroke();
+
+        ctx.strokeStyle = "#444444";
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+            const v = s.V1 - (i / steps) * (s.V1 - s.V2);
+            const p = s.p1 * Math.pow(s.V1 / v, gamma);
+            if (i === 0) ctx.moveTo(toX(v), toY(p));
+            else ctx.lineTo(toX(v), toY(p));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "#b30000";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(toX(s.V2), toY(s.p2));
+        ctx.lineTo(toX(s.V3), toY(s.p3));
+        ctx.stroke();
+
+        ctx.strokeStyle = "#006622";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+            const v = s.V3 + (i / steps) * (s.V4 - s.V3);
+            const p = s.p3 * Math.pow(s.V3 / v, gamma);
+            if (i === 0) ctx.moveTo(toX(v), toY(p));
+            else ctx.lineTo(toX(v), toY(p));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "#444444";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toX(s.V4), toY(s.p4));
+        ctx.lineTo(toX(s.V1), toY(s.p1));
+        ctx.stroke();
+
+        const keyPoints = [
+            { label: "0", v: s.V2, p: s.p1, dx: -12, dy: 4 },
+            { label: "1", v: s.V1, p: s.p1, dx: 6, dy: 4 },
+            { label: "2", v: s.V2, p: s.p2, dx: -12, dy: -6 },
+            { label: "3", v: s.V3, p: s.p3, dx: 6, dy: -6 },
+            { label: "4", v: s.V4, p: s.p4, dx: 6, dy: 0 }
+        ];
+
+        keyPoints.forEach(pt => {
+            const px = toX(pt.v);
+            const py = toY(pt.p);
+            ctx.fillStyle = "#111111";
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = "bold 12px Arial";
+            ctx.fillText(pt.label, px + pt.dx, py + pt.dy);
+        });
+
+        const curX = toX(state.V);
+        const curY = toY(state.p);
+
+        ctx.strokeStyle = "#b30000";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, curY);
+        ctx.lineTo(curX, curY);
+        ctx.lineTo(curX, padTop + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#ff0000";
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    function updateUI(state) {
+        document.getElementById('strokeTitle').textContent = state.strokeName;
+        document.getElementById('strokeDesc').textContent = state.strokeDesc;
+
+        const titleEl = document.getElementById('strokeTitle');
+        titleEl.className = 'stroke-title';
+        if (state.strokeNum === 1) titleEl.classList.add('c-blue');
+        else if (state.strokeNum === 3) titleEl.classList.add('c-red');
+        else titleEl.classList.add('c-gray');
+
+        document.getElementById('valP').textContent = `${(state.p / 1e5).toFixed(2)} atm (${(state.p / 1000).toFixed(0)} kPa)`;
+        document.getElementById('valV').textContent = `${(state.V * 1e6).toFixed(1)} cm³ (${(state.V * 1000).toFixed(3)} L)`;
+        document.getElementById('valT').textContent = `${Math.round(state.T)} K (${Math.round(state.T - 273.15)} °C)`;
+        document.getElementById('valAngle').textContent = `${Math.round(crankAngle)}° / 720°`;
+        document.getElementById('valEnergy').textContent = state.energyText;
+    }
+
+    let lastTimestamp = 0;
+    function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+
+        if (isRunning) {
+            crankAngle = (crankAngle + 90 * simSpeed * dt) % 720;
+        }
+
+        const currentState = getInstantaneousState(crankAngle);
+        drawEngine(currentState);
+        drawPVDiagram(currentState);
+        updateUI(currentState);
+
+        requestAnimationFrame(animate);
+    }
+
+    btnPlayPause.addEventListener('click', () => {
+        isRunning = !isRunning;
+        btnPlayPause.textContent = isRunning ? "Pauză" : "Pornește";
+        btnPlayPause.classList.toggle('active-btn', isRunning);
+    });
+
+    btnStep.addEventListener('click', () => {
+        isRunning = false;
+        btnPlayPause.textContent = "Pornește";
+        btnPlayPause.classList.remove('active-btn');
+
+        if (crankAngle < 179) crankAngle = 180;
+        else if (crankAngle < 359) crankAngle = 360;
+        else if (crankAngle < 539) crankAngle = 540;
+        else crankAngle = 0;
+    });
+
+    stageButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            isRunning = false;
+            btnPlayPause.textContent = "Pornește";
+            btnPlayPause.classList.remove('active-btn');
+            crankAngle = parseFloat(btn.getAttribute('data-angle'));
+        });
+    });
+
+    btnReset.addEventListener('click', () => {
+        crankAngle = 0;
+        epsilon = 18;
+        rho = 2.0;
+        gamma = 1.40;
+        simSpeed = 1.0;
+
+        epsSlider.value = epsilon;
+        rhoSlider.value = rho;
+        gammaSlider.value = gamma;
+        speedSlider.value = simSpeed;
+
+        document.getElementById('epsVal').textContent = epsilon;
+        document.getElementById('rhoVal').textContent = rho.toFixed(1);
+        document.getElementById('gammaVal').textContent = gamma.toFixed(2);
+        document.getElementById('speedVal').textContent = simSpeed.toFixed(1) + "x";
+
+        calculateCycleStates();
+    });
+
+    speedSlider.addEventListener('input', (e) => {
+        simSpeed = parseFloat(e.target.value);
+        document.getElementById('speedVal').textContent = simSpeed.toFixed(1) + "x";
+    });
+
+    epsSlider.addEventListener('input', (e) => {
+        epsilon = parseInt(e.target.value, 10);
+        document.getElementById('epsVal').textContent = epsilon;
+        calculateCycleStates();
+    });
+
+    rhoSlider.addEventListener('input', (e) => {
+        rho = parseFloat(e.target.value);
+        document.getElementById('rhoVal').textContent = rho.toFixed(1);
+        calculateCycleStates();
+    });
+
+    gammaSlider.addEventListener('input', (e) => {
+        gamma = parseFloat(e.target.value);
+        document.getElementById('gammaVal').textContent = gamma.toFixed(2);
+        calculateCycleStates();
+    });
+
+    window.addEventListener('resize', resizeCanvases);
+
+    window.onload = function() {
+        resizeCanvases();
+        calculateCycleStates();
+        requestAnimationFrame(animate);
+    };
+})();
+</script>
+
+</body>
+</html>
